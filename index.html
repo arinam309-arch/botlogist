@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102f32" />
+  <meta name="description" content="BOTLOGIST — веб-сервис для проверки документов ВЭД. Проверьте систему на архиве завершённых поставок, сравните результаты с работой декларанта и оцените качество до перехода к реальным поставкам." />
+  <title>BOTLOGIST — проверка документов ВЭД</title>
+  <style>
+    :root {
+      --ink: #173537;
+      --ink-2: #24494a;
+      --muted: #647576;
+      --muted-2: #879596;
+      --teal: #1d6665;
+      --teal-2: #2d8580;
+      --mint: #dcece7;
+      --mint-2: #edf5f1;
+      --cream: #f5f3ec;
+      --paper: #fffefa;
+      --line: #dfe5df;
+      --amber: #d9a34f;
+      --amber-light: #f7edda;
+      --red: #b95d4d;
+      --red-light: #f8e9e5;
+      --green: #39836b;
+      --green-light: #e6f2ec;
+      --shadow: 0 24px 70px rgba(13, 43, 45, .13);
+      --radius: 22px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: var(--font);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1160px, calc(100% - 44px)); margin: 0 auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: var(--teal); font-size: 11px; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: var(--amber); }
+    .section { padding: 104px 0; }
+    .section-heading { max-width: 720px; margin-bottom: 42px; }
+    .section-heading h2 {
+      margin: 14px 0 13px; font-family: var(--serif); font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.04; letter-spacing: -.035em; font-weight: 500;
+    }
+    .section-heading p { max-width: 620px; color: var(--muted); font-size: 16px; margin: 0; }
+    .btn {
+      display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+      min-height: 50px; padding: 0 21px; border: 1px solid transparent;
+      border-radius: 999px; font-weight: 750; font-size: 13px;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: #fffefa; background: var(--teal); box-shadow: 0 9px 22px rgba(29,102,101,.18); }
+    .btn-primary:hover { background: #164f50; box-shadow: 0 13px 28px rgba(29,102,101,.25); }
+    .btn-light { color: var(--ink); background: rgba(255,255,255,.72); border-color: rgba(255,255,255,.5); }
+    .btn-outline { color: var(--ink); background: transparent; border-color: #cbd6d0; }
+    .btn-outline:hover { background: #fffefa; }
+    .btn-small { min-height: 40px; padding: 0 15px; font-size: 12px; }
+    .arrow { font-size: 17px; line-height: 1; }
+
+    /* Header and hero */
+    .topbar {
+      position: sticky; top: 0; z-index: 20; color: #f5f5ee;
+      background: rgba(16,47,50,.94); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 850; letter-spacing: .13em; font-size: 15px; }
+    .brand-mark { width: 33px; height: 33px; border: 1px solid rgba(220,236,231,.5); border-radius: 10px; display: grid; place-items: center; color: #e6c17f; font-size: 14px; letter-spacing: -.13em; padding-right: 3px; }
+    .nav-links { display: flex; align-items: center; gap: 27px; color: rgba(245,245,238,.74); font-size: 12px; font-weight: 650; }
+    .nav-links a:hover { color: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav .btn { min-height: 42px; }
+    .menu-toggle { display: none; width: 42px; height: 42px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.1); border: 0; font-size: 20px; }
+
+    .hero {
+      position: relative; overflow: hidden; color: #f5f5ee;
+      background: radial-gradient(circle at 78% 30%, rgba(52,130,124,.34), transparent 31%),
+                  radial-gradient(circle at 12% 100%, rgba(217,163,79,.16), transparent 28%),
+                  linear-gradient(125deg, #102f32 0%, #163f41 57%, #1a4c4a 100%);
+      padding: 86px 0 96px;
+    }
+    .hero::before, .hero::after { content: ""; position: absolute; border: 1px solid rgba(217,238,227,.11); border-radius: 50%; pointer-events: none; }
+    .hero::before { width: 760px; height: 760px; right: -260px; top: -400px; }
+    .hero::after { width: 980px; height: 980px; right: -365px; top: -510px; }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 58px; }
+    .hero .eyebrow { color: #c7e0d8; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(48px, 6vw, 76px); line-height: .99; letter-spacing: -.045em; font-weight: 500; margin: 20px 0 23px; max-width: 650px; }
+    .hero h1 em { color: #e6c17f; font-style: normal; }
+    .hero-copy { max-width: 550px; color: rgba(245,245,238,.76); font-size: 16px; line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .hero-note { display: flex; align-items: center; gap: 10px; margin-top: 25px; color: rgba(245,245,238,.58); font-size: 11px; }
+    .hero-note .dot { width: 7px; height: 7px; border-radius: 50%; background: #8bc4a7; box-shadow: 0 0 0 5px rgba(139,196,167,.12); }
+
+    .hero-visual { position: relative; min-height: 440px; display: grid; place-items: center; }
+    .orbit { position: absolute; width: min(440px, 100%); aspect-ratio: 1; border: 1px solid rgba(219,238,228,.17); border-radius: 50%; }
+    .orbit::before, .orbit::after { content: ""; position: absolute; border: 1px solid rgba(219,238,228,.12); border-radius: 50%; inset: 34px; }
+    .orbit::after { inset: 76px; }
+    .hero-window {
+      position: relative; width: min(460px, 100%); padding: 15px; border-radius: 20px;
+      background: rgba(248,250,245,.97); color: var(--ink); box-shadow: 0 28px 80px rgba(0,0,0,.3);
+      transform: rotate(-2.2deg);
+    }
+    .window-top { display: flex; justify-content: space-between; align-items: center; padding: 4px 5px 13px; border-bottom: 1px solid #e6ebe5; }
+    .window-brand { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 900; letter-spacing: .14em; }
+    .window-logo { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 7px; background: var(--ink); color: #e6c17f; font-size: 10px; }
+    .window-tag { color: var(--teal); background: var(--mint); border-radius: 99px; padding: 5px 9px; font-size: 8px; font-weight: 850; letter-spacing: .08em; }
+    .window-body { display: grid; grid-template-columns: 92px 1fr; min-height: 255px; }
+    .window-side { border-right: 1px solid #e9eee8; padding: 15px 9px 10px 3px; }
+    .side-line { height: 7px; width: 70%; background: #e3ebe5; border-radius: 8px; margin: 0 0 14px; }
+    .side-line.active { width: 86%; height: 23px; background: #dcece7; border-radius: 7px; margin-left: -4px; }
+    .side-line.short { width: 52%; }
+    .window-main { padding: 17px 15px; }
+    .window-main h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -.03em; }
+    .window-main p { color: #82908e; font-size: 8px; margin: 0 0 15px; }
+    .mini-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 7px; margin-bottom: 13px; }
+    .mini-stat { background: #f0f5f1; padding: 9px 8px; border-radius: 9px; }
+    .mini-stat strong { display: block; font-size: 17px; line-height: 1.1; }
+    .mini-stat span { display: block; margin-top: 4px; color: #84908d; font-size: 7px; }
+    .mini-table { border: 1px solid #e8eee8; border-radius: 9px; overflow: hidden; }
+    .mini-row { display: grid; grid-template-columns: 1.1fr .8fr .7fr; align-items: center; gap: 6px; padding: 9px 8px; border-bottom: 1px solid #edf1ed; font-size: 8px; }
+    .mini-row:last-child { border-bottom: 0; }
+    .mini-row.head { color: #83918e; font-size: 7px; background: #f8faf7; }
+    .mini-status { display: inline-flex; align-items: center; justify-content: center; padding: 3px 6px; border-radius: 20px; background: #f8edda; color: #98702f; font-weight: 800; font-size: 7px; white-space: nowrap; }
+    .hero-float { position: absolute; right: -5px; bottom: 8px; display: flex; align-items: center; gap: 11px; padding: 13px 16px; border: 1px solid rgba(255,255,255,.4); border-radius: 13px; background: rgba(248,250,245,.96); color: var(--ink); box-shadow: 0 14px 40px rgba(0,0,0,.2); transform: rotate(2deg); }
+    .float-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--green); background: var(--green-light); font-weight: 900; }
+    .hero-float strong { display: block; font-size: 11px; }
+    .hero-float small { display: block; color: var(--muted); font-size: 9px; }
+
+    .proof-strip { background: #fffefa; border-bottom: 1px solid var(--line); }
+    .proof-inner { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; padding: 24px 0; }
+    .proof-item { display: flex; align-items: center; gap: 11px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .proof-icon { flex: 0 0 33px; width: 33px; height: 33px; display: grid; place-items: center; border-radius: 10px; background: var(--mint-2); color: var(--teal); font-size: 15px; }
+
+    /* Process */
+    .process-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 17px; }
+    .process-card { position: relative; min-height: 250px; overflow: hidden; padding: 27px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+    .process-card:nth-child(2) { background: #eaf2ed; }
+    .process-card:nth-child(3) { background: #f7efe0; }
+    .step-num { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 850; }
+    .process-card h3 { font-family: var(--serif); font-size: 27px; line-height: 1.1; font-weight: 500; margin: 24px 0 10px; }
+    .process-card p { margin: 0; max-width: 290px; color: var(--muted); font-size: 13px; }
+    .process-card .decor { position: absolute; right: 20px; bottom: -27px; width: 115px; height: 115px; border: 1px solid rgba(29,102,101,.15); border-radius: 50%; }
+    .process-card .decor::before, .process-card .decor::after { content: ""; position: absolute; inset: 17px; border: 1px solid rgba(29,102,101,.14); border-radius: 50%; }
+    .process-card .decor::after { inset: 35px; background: rgba(29,102,101,.08); }
+    .process-foot { display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 16px 19px; border-radius: 13px; background: #e8eee8; color: #45605e; font-size: 12px; }
+    .process-foot strong { color: var(--ink); }
+
+    /* Product features */
+    .features { background: #e9eee8; }
+    .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .feature { display: flex; gap: 16px; padding: 25px; background: rgba(255,254,250,.82); border: 1px solid rgba(207,218,210,.8); border-radius: 18px; }
+    .feature-icon { flex: 0 0 43px; width: 43px; height: 43px; display: grid; place-items: center; border-radius: 13px; color: var(--teal); background: var(--mint); font-size: 18px; }
+    .feature h3 { font-size: 15px; margin: 0 0 6px; }
+    .feature p { color: var(--muted); font-size: 12px; margin: 0; }
+
+    /* Web app preview */
+    .workspace-section { background: #f5f3ec; }
+    .workspace-intro { display: flex; justify-content: space-between; align-items: end; gap: 25px; margin-bottom: 30px; }
+    .workspace-intro .section-heading { margin: 0; }
+    .demo-disclaimer { max-width: 280px; border-left: 2px solid var(--amber); padding: 5px 0 5px 14px; color: var(--muted); font-size: 11px; }
+    .app-shell { display: grid; grid-template-columns: 215px 1fr; min-height: 630px; overflow: hidden; background: #fffefa; border: 1px solid #dfe6df; border-radius: 22px; box-shadow: var(--shadow); }
+    .app-sidebar { display: flex; flex-direction: column; padding: 24px 15px; color: #eaf2ed; background: #173b3d; }
+    .app-brand { display: flex; align-items: center; gap: 9px; padding: 0 9px 22px; border-bottom: 1px solid rgba(255,255,255,.12); font-weight: 900; letter-spacing: .12em; font-size: 12px; }
+    .app-brand .brand-mark { width: 28px; height: 28px; font-size: 11px; }
+    .app-nav-label { margin: 23px 10px 9px; color: rgba(234,242,237,.43); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .app-nav { display: grid; gap: 5px; }
+    .app-nav button { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 10px; border: 0; border-radius: 10px; text-align: left; color: rgba(234,242,237,.7); background: transparent; font-size: 11px; font-weight: 650; transition: .18s ease; }
+    .app-nav button:hover { color: white; background: rgba(255,255,255,.08); }
+    .app-nav button.active { color: #fff; background: rgba(204,231,218,.16); box-shadow: inset 2px 0 #e4bd76; }
+    .nav-glyph { width: 17px; text-align: center; font-size: 14px; }
+    .sidebar-bottom { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid rgba(255,255,255,.12); color: rgba(234,242,237,.5); font-size: 9px; line-height: 1.6; }
+    .sidebar-bottom strong { display: block; color: #e8c17b; font-size: 10px; margin-bottom: 3px; }
+    .app-main { min-width: 0; padding: 25px 28px 30px; background: #fbfcf8; }
+    .app-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid #e7ece6; }
+    .app-breadcrumb { color: #8b9895; font-size: 10px; }
+    .app-top-right { display: flex; align-items: center; gap: 11px; }
+    .demo-pill { padding: 6px 9px; color: #886528; background: var(--amber-light); border-radius: 99px; font-size: 8px; font-weight: 900; letter-spacing: .08em; }
+    .avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: var(--teal); background: var(--mint); font-weight: 850; font-size: 10px; }
+    .view { display: none; padding-top: 24px; animation: fadeIn .22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from {opacity:0; transform:translateY(5px)} to {opacity:1; transform:translateY(0)} }
+    .view-head { display: flex; align-items: start; justify-content: space-between; gap: 15px; margin-bottom: 21px; }
+    .view-head h3 { margin: 0 0 5px; font-family: var(--serif); font-size: 29px; font-weight: 500; letter-spacing: -.025em; }
+    .view-head p { margin: 0; color: var(--muted); font-size: 11px; }
+    .app-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 17px; }
+    .app-stat { min-width: 0; padding: 15px; border: 1px solid #e6ece5; border-radius: 13px; background: #fff; }
+    .app-stat span { display: block; color: #84928f; font-size: 9px; }
+    .app-stat strong { display: block; margin-top: 5px; font-size: 24px; letter-spacing: -.04em; }
+    .app-stat small { color: #82918d; font-size: 8px; }
+    .panel { border: 1px solid #e5ebe4; border-radius: 14px; background: #fff; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 17px; border-bottom: 1px solid #edf1ec; }
+    .panel-head h4 { margin: 0; font-size: 12px; }
+    .panel-head span { color: #8a9793; font-size: 9px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 520px; text-align: left; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid #eef2ed; font-size: 10px; white-space: nowrap; }
+    th { color: #879490; background: #fbfcf9; font-size: 8px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    td { color: #415958; }
+    tr:last-child td { border-bottom: 0; }
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 99px; font-size: 8px; font-weight: 800; }
+    .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .status-good { color: #36795f; background: #e6f2eb; }
+    .status-warn { color: #946c2a; background: #f8efdE; }
+    .status-neutral { color: #70807c; background: #edf1ed; }
+    .dashboard-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .info-panel { padding: 17px; border: 1px solid #e6ece5; border-radius: 14px; background: #fff; }
+    .info-panel h4 { margin: 0 0 12px; font-size: 11px; }
+    .progress-label { display: flex; justify-content: space-between; color: #70807c; font-size: 9px; margin: 10px 0 6px; }
+    .progress { height: 7px; overflow: hidden; border-radius: 99px; background: #edf1ec; }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: var(--teal-2); }
+    .notice { display: flex; align-items: flex-start; gap: 11px; padding: 13px 14px; border-radius: 12px; background: #f5f2e9; color: #6d624e; font-size: 10px; line-height: 1.55; }
+    .notice strong { color: #514936; }
+
+    /* Upload view */
+    .upload-box { display: grid; place-items: center; min-height: 205px; padding: 26px; border: 1.5px dashed #b6cbc1; border-radius: 15px; background: #f4f8f4; text-align: center; transition: .2s ease; }
+    .upload-box.dragover { border-color: var(--teal-2); background: #e8f3ed; transform: scale(1.005); }
+    .upload-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 12px; border-radius: 14px; color: var(--teal); background: #e0eee7; font-size: 22px; }
+    .upload-box h4 { margin: 0 0 4px; font-size: 13px; }
+    .upload-box p { max-width: 400px; margin: 0 0 14px; color: var(--muted); font-size: 10px; }
+    .file-input { display: none; }
+    .file-list { display: grid; gap: 7px; margin: 13px 0; }
+    .file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e6ece5; border-radius: 10px; background: #fff; }
+    .file-meta { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .file-ico { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 30px; border-radius: 8px; background: #eef3ef; color: var(--teal); font-size: 9px; font-weight: 900; }
+    .file-meta strong { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #405957; font-size: 10px; }
+    .file-meta small { display: block; color: #8b9894; font-size: 8px; margin-top: 2px; }
+    .remove-file { border: 0; width: 27px; height: 27px; border-radius: 50%; color: #8a9692; background: transparent; font-size: 16px; }
+    .remove-file:hover { background: #f5e9e6; color: var(--red); }
+    .upload-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 15px; }
+    .upload-hint { color: #899591; font-size: 9px; }
+    .demo-result { display: none; margin-top: 18px; }
+    .demo-result.show { display: block; animation: fadeIn .25s ease; }
+    .result-alert { display: flex; gap: 11px; align-items: flex-start; padding: 15px; border-radius: 12px; background: #fff5e3; border: 1px solid #f0dfbd; }
+    .result-alert strong { display: block; color: #6f5425; font-size: 11px; }
+    .result-alert p { margin: 4px 0 0; color: #88744f; font-size: 9px; }
+    .demo-mismatch { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 12px; }
+    .mismatch-card { padding: 14px; border: 1px solid #e8ece6; border-radius: 11px; background: #fff; }
+    .mismatch-card span { display: block; color: #84918e; font-size: 8px; }
+    .mismatch-card strong { display: block; margin-top: 4px; font-size: 22px; }
+    .mismatch-arrow { color: #9aa8a1; font-size: 18px; }
+    .result-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+
+    /* comparison */
+    .comparison-cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin-bottom: 15px; }
+    .comparison-card { padding: 14px; border-radius: 12px; background: #f0f5f0; }
+    .comparison-card strong { display: block; font-size: 24px; }
+    .comparison-card span { color: #778782; font-size: 8px; }
+    .comparison-note { margin-top: 12px; }
+    .chart-bars { display: grid; gap: 12px; padding: 17px; }
+    .bar-line { display: grid; grid-template-columns: 95px 1fr 30px; gap: 9px; align-items: center; color: #687a75; font-size: 9px; }
+    .bar-track { height: 8px; border-radius: 20px; background: #edf1ec; overflow: hidden; }
+    .bar-track span { display: block; height: 100%; border-radius: inherit; background: var(--teal-2); }
+    .bar-line:nth-child(2) .bar-track span { background: var(--amber); }
+    .bar-line:nth-child(3) .bar-track span { background: #9ab9aa; }
+    .report-card { padding: 18px; border: 1px solid #e6ece5; border-radius: 14px; background: #fff; }
+    .report-card h4 { margin: 0 0 5px; font-size: 12px; }
+    .report-card p { margin: 0; color: var(--muted); font-size: 10px; }
+    .report-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 16px 0; }
+    .report-summary div { padding: 13px; border-radius: 10px; background: #f3f6f1; }
+    .report-summary strong { display: block; font-size: 19px; }
+    .report-summary span { color: #81908a; font-size: 8px; }
+    .journal-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #74a88f; }
+    .journal-dot.warn { background: #d9a34f; }
+    .journal-dot.neutral { background: #9aa8a1; }
+
+    /* Security / FAQ / footer */
+    .safety { color: #f2f5ee; background: #153b3d; }
+    .safety-grid { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 55px; }
+    .safety .eyebrow { color: #c6dfd5; }
+    .safety h2 { font-family: var(--serif); font-size: clamp(36px,5vw,55px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; margin: 15px 0; }
+    .safety p { color: rgba(242,245,238,.68); font-size: 13px; max-width: 450px; }
+    .safety-points { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .safety-point { padding: 18px; border: 1px solid rgba(236,245,237,.15); border-radius: 14px; background: rgba(255,255,255,.045); }
+    .safety-point .check { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 8px; margin-bottom: 12px; color: #b9ddc9; background: rgba(128,190,157,.15); }
+    .safety-point strong { display: block; font-size: 12px; margin-bottom: 5px; }
+    .safety-point span { color: rgba(242,245,238,.58); font-size: 10px; }
+    .faq-list { max-width: 850px; border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-question { display: flex; justify-content: space-between; gap: 20px; width: 100%; padding: 20px 0; border: 0; color: var(--ink); background: transparent; text-align: left; font-weight: 750; font-size: 14px; }
+    .faq-question span:last-child { color: var(--teal); font-size: 20px; transition: transform .2s ease; }
+    .faq-answer { display: none; max-width: 730px; padding: 0 35px 20px 0; color: var(--muted); font-size: 12px; }
+    .faq-item.open .faq-answer { display: block; }
+    .faq-item.open .faq-question span:last-child { transform: rotate(45deg); }
+    .footer { padding: 35px 0; color: rgba(242,245,238,.62); background: #102f32; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .footer .brand { color: #f5f5ee; }
+    .footer small { font-size: 10px; }
+    .footer-note { max-width: 450px; text-align: right; }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-copy { max-width: 670px; }
+      .hero-visual { min-height: 390px; }
+      .hero-window { width: min(520px, 90%); }
+      .proof-inner { grid-template-columns: repeat(2,1fr); }
+      .app-shell { grid-template-columns: 175px 1fr; }
+      .app-main { padding: 22px 18px; }
+      .safety-grid { grid-template-columns: 1fr; gap: 30px; }
+      .workspace-intro { align-items: start; flex-direction: column; }
+      .demo-disclaimer { max-width: 550px; }
+    }
+    @media (max-width: 680px) {
+      .container { width: min(100% - 30px, 560px); }
+      .section { padding: 72px 0; }
+      .nav { min-height: 66px; }
+      .nav-links, .nav-actions .btn { display: none; }
+      .menu-toggle { display: block; }
+      .nav-links.mobile-open { display: flex; position: absolute; top: 66px; left: 0; right: 0; padding: 18px 22px 22px; flex-direction: column; align-items: flex-start; gap: 17px; background: #102f32; border-top: 1px solid rgba(255,255,255,.1); }
+      .hero { padding: 67px 0 68px; }
+      .hero h1 { font-size: clamp(45px, 13vw, 64px); }
+      .hero-copy { font-size: 14px; }
+      .hero-visual { min-height: 330px; }
+      .hero-window { width: 100%; padding: 10px; }
+      .window-body { grid-template-columns: 68px 1fr; min-height: 220px; }
+      .window-side { padding-right: 6px; }
+      .window-main { padding: 13px 9px; }
+      .window-main h3 { font-size: 13px; }
+      .mini-stat { padding: 7px 5px; }
+      .mini-stat strong { font-size: 14px; }
+      .hero-float { right: -3px; bottom: -12px; padding: 9px 11px; }
+      .proof-inner { gap: 14px 9px; }
+      .proof-item { font-size: 9px; }
+      .proof-icon { flex-basis: 29px; width: 29px; height: 29px; }
+      .process-grid { grid-template-columns: 1fr; }
+      .process-card { min-height: 210px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .app-shell { display: block; min-height: 0; }
+      .app-sidebar { padding: 14px; }
+      .app-brand { padding: 0 4px 12px; }
+      .app-nav-label, .sidebar-bottom { display: none; }
+      .app-nav { display: flex; overflow-x: auto; gap: 5px; padding-top: 12px; }
+      .app-nav button { flex: 0 0 auto; width: auto; padding: 9px 10px; font-size: 9px; }
+      .app-nav button.active { box-shadow: inset 0 -2px #e4bd76; }
+      .nav-glyph { width: auto; }
+      .app-main { padding: 16px 13px 20px; }
+      .app-top { padding-bottom: 13px; }
+      .app-stats { grid-template-columns: repeat(2,1fr); }
+      .comparison-cards { grid-template-columns: repeat(2,1fr); }
+      .dashboard-bottom { grid-template-columns: 1fr; }
+      .view-head { flex-direction: column; }
+      .view-head h3 { font-size: 25px; }
+      .demo-mismatch { grid-template-columns: 1fr; }
+      .mismatch-arrow { transform: rotate(90deg); text-align: center; }
+      .result-bottom { align-items: flex-start; flex-direction: column; }
+      .safety-points { grid-template-columns: 1fr 1fr; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .footer-note { text-align: left; }
+      .report-summary { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#home" aria-label="BOTLOGIST — на главную">
+        <span class="brand-mark">//</span><span>BOTLOGIST</span>
+      </a>
+      <nav class="nav-links" id="mainNav" aria-label="Основная навигация">
+        <a href="#how">Как это работает</a>
+        <a href="#features">Возможности</a>
+        <a href="#workspace">Личный кабинет</a>
+        <a href="#safety">Безопасность</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-light btn-small" href="#workspace">Открыть кабинет <span class="arrow">↗</span></a>
+      </div>
+      <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Проверка документов ВЭД</span>
+          <h1>Проверьте Botlogist <em>на своих данных.</em></h1>
+          <p class="hero-copy">Веб-сервис для логистических и таможенно-брокерских компаний. Загрузите документы завершённых поставок, сравните результаты системы с проверкой специалистов и оцените её точность до перехода к реальным рейсам.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#workspace" data-open-view="archive">Начать проверку <span class="arrow">→</span></a>
+            <a class="btn btn-light" href="#how">Узнать о пилоте</a>
+          </div>
+          <div class="hero-note"><span class="dot"></span> Начните с архива — без риска для текущих поставок</div>
+        </div>
+
+        <div class="hero-visual" aria-label="Иллюстрация интерфейса Botlogist">
+          <div class="orbit"></div>
+          <div class="hero-window">
+            <div class="window-top">
+              <div class="window-brand"><span class="window-logo">//</span> BOTLOGIST</div>
+              <span class="window-tag">РАБОЧИЙ КАБИНЕТ</span>
+            </div>
+            <div class="window-body">
+              <div class="window-side" aria-hidden="true">
+                <div class="side-line active"></div><div class="side-line"></div><div class="side-line short"></div><div class="side-line"></div><div class="side-line short"></div>
+              </div>
+              <div class="window-main">
+                <h3>Проверки документов</h3>
+                <p>Статус архивного тестирования</p>
+                <div class="mini-stats">
+                  <div class="mini-stat"><strong>24</strong><span>комплекта</span></div>
+                  <div class="mini-stat"><strong>18</strong><span>проверено</span></div>
+                  <div class="mini-stat"><strong>6</strong><span>на проверке</span></div>
+                </div>
+                <div class="mini-table">
+                  <div class="mini-row head"><span>Комплект</span><span>Ошибки</span><span>Статус</span></div>
+                  <div class="mini-row"><strong>АРХ-0142</strong><span>2</span><span class="mini-status">Проверить</span></div>
+                  <div class="mini-row"><strong>АРХ-0143</strong><span>0</span><span style="color:#39836b;font-weight:800">Готово</span></div>
+                  <div class="mini-row"><strong>АРХ-0144</strong><span>1</span><span class="mini-status">Проверить</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-float"><span class="float-icon">✓</span><span><strong>Сверка с декларантом</strong><small>Решение остаётся за специалистом</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof-strip" aria-label="Ключевые характеристики проекта">
+      <div class="container proof-inner">
+        <div class="proof-item"><span class="proof-icon">⌕</span><span>Распознавание PDF, сканов и фото</span></div>
+        <div class="proof-item"><span class="proof-icon">⇄</span><span>Сверка данных между документами</span></div>
+        <div class="proof-item"><span class="proof-icon">▤</span><span>Поддержка 20+ типов документов по концепции</span></div>
+        <div class="proof-item"><span class="proof-icon">✓</span><span>Контроль и решение за человеком</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Безопасный старт</span>
+          <h2>Сначала проверка. Потом доверие.</h2>
+          <p>Компания оценивает Botlogist на завершённых поставках с уже известными результатами. Это позволяет проверить качество поиска ошибок без риска для текущего груза.</p>
+        </div>
+        <div class="process-grid">
+          <article class="process-card">
+            <span class="step-num">01</span>
+            <h3>Архивный тест</h3>
+            <p>Компания передаёт 20–30 прошлых комплектов документов. Botlogist ищет расхождения, которые ранее проверяли специалисты.</p>
+            <span class="decor" aria-hidden="true"></span>
+          </article>
+          <article class="process-card">
+            <span class="step-num">02</span>
+            <h3>Теневой режим</h3>
+            <p>Система проверяет документы параллельно с декларантом. Результаты сопоставляются, но Botlogist не влияет на отправку груза.</p>
+            <span class="decor" aria-hidden="true"></span>
+          </article>
+          <article class="process-card">
+            <span class="step-num">03</span>
+            <h3>Ограниченный пилот</h3>
+            <p>При приемлемом качестве и согласии компании тестирование можно расширить на ограниченный объём реальной работы.</p>
+            <span class="decor" aria-hidden="true"></span>
+          </article>
+        </div>
+        <div class="process-foot"><strong>Важно:</strong> переход к следующему этапу происходит только после оценки результатов и согласия компании. <span aria-hidden="true">↗</span></div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Возможности платформы</span>
+          <h2>Вся проверка — в одном рабочем пространстве.</h2>
+          <p>Botlogist помогает специалисту быстрее находить расхождения, разбирать результаты и сохранять историю проверки.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature"><span class="feature-icon">⇧</span><div><h3>Загрузка комплектов</h3><p>Добавление файлов документов в распространённых форматах: PDF, сканы и изображения.</p></div></article>
+          <article class="feature"><span class="feature-icon">⌕</span><div><h3>Распознавание данных</h3><p>OCR извлекает текст и значения из загруженных документов для дальнейшей проверки.</p></div></article>
+          <article class="feature"><span class="feature-icon">⇄</span><div><h3>Кросс-сверка</h3><p>Сопоставление информации из разных документов и подсветка найденных расхождений.</p></div></article>
+          <article class="feature"><span class="feature-icon">▥</span><div><h3>Сравнение с декларантом</h3><p>Наглядное сопоставление ошибок, найденных специалистом и системой, включая пропуски и ложные срабатывания.</p></div></article>
+          <article class="feature"><span class="feature-icon">▤</span><div><h3>Отчёты и архив</h3><p>Сводные результаты по комплектам, история тестов и подготовка материалов для итогового кейса.</p></div></article>
+          <article class="feature"><span class="feature-icon">◷</span><div><h3>Журнал аудита</h3><p>Фиксация действий и решений специалиста, чтобы результаты проверки можно было проследить.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section workspace-section" id="workspace">
+      <div class="container">
+        <div class="workspace-intro">
+          <div class="section-heading">
+            <span class="eyebrow">Интерфейс платформы</span>
+            <h2>Посмотрите, как устроен кабинет.</h2>
+            <p>Переключайтесь между разделами, просматривайте результаты сравнения и формируйте отчёты по архивным проверкам.</p>
+          </div>
+        </div>
+
+        <div class="app-shell">
+          <aside class="app-sidebar">
+            <div class="app-brand"><span class="brand-mark">//</span><span>BOTLOGIST</span></div>
+            <div class="app-nav-label">Рабочее пространство</div>
+            <nav class="app-nav" aria-label="Разделы личного кабинета">
+              <button class="active" data-view="overview"><span class="nav-glyph">▦</span>Обзор</button>
+              <button data-view="archive"><span class="nav-glyph">⇧</span>Архивный тест</button>
+              <button data-view="compare"><span class="nav-glyph">⇄</span>Сравнение</button>
+              <button data-view="reports"><span class="nav-glyph">▤</span>Отчёты</button>
+              <button data-view="journal"><span class="nav-glyph">◷</span>Журнал</button>
+            </nav>
+            <div class="sidebar-bottom"><strong>КОНТРОЛЬ ДОКУМЕНТОВ</strong>Архивные проверки<br>и история результатов</div>
+          </aside>
+
+          <div class="app-main">
+            <div class="app-top">
+              <span class="app-breadcrumb">Рабочее пространство&nbsp; / &nbsp;<strong id="currentCrumb">Обзор</strong></span>
+              <div class="app-top-right"><span class="avatar">БК</span></div>
+            </div>
+
+            <!-- Overview -->
+            <section class="view active" id="view-overview" data-title="Обзор">
+              <div class="view-head"><div><h3>Кабинет пилота</h3><p>Сводка по архивному тестированию</p></div><button class="btn btn-primary btn-small" data-go-view="archive">Добавить документы <span class="arrow">→</span></button></div>
+              <div class="app-stats">
+                <div class="app-stat"><span>Комплектов в архиве</span><strong>24</strong><small>в архиве</small></div>
+                <div class="app-stat"><span>Проверено системой</span><strong>18</strong><small>из 24 комплектов</small></div>
+                <div class="app-stat"><span>Требуют проверки</span><strong>6</strong><small>нужно решение специалиста</small></div>
+                <div class="app-stat"><span>Этап пилота</span><strong style="font-size:18px;margin-top:9px">Архив</strong><small>теневой режим не начат</small></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head"><h4>Последние комплекты</h4><span>Архивные комплекты</span></div>
+                <div class="table-wrap"><table><thead><tr><th>Комплект</th><th>Маршрут</th><th>Найдено системой</th><th>Статус</th></tr></thead><tbody>
+                  <tr><td>АРХ-0142</td><td>Китай → Санкт-Петербург</td><td>2 расхождения</td><td><span class="status status-warn">Требует проверки</span></td></tr>
+                  <tr><td>АРХ-0143</td><td>Китай → Москва</td><td>0 расхождений</td><td><span class="status status-good">Готово</span></td></tr>
+                  <tr><td>АРХ-0144</td><td>Турция → Санкт-Петербург</td><td>1 расхождение</td><td><span class="status status-warn">Требует проверки</span></td></tr>
+                  <tr><td>АРХ-0145</td><td>Китай → Казань</td><td>0 расхождений</td><td><span class="status status-good">Готово</span></td></tr>
+                </tbody></table></div>
+              </div>
+              <div class="dashboard-bottom">
+                <div class="info-panel"><h4>Ход архивного теста</h4><div class="progress-label"><span>Проверено комплектов</span><strong>75%</strong></div><div class="progress"><span style="width:75%"></span></div><div class="progress-label"><span>Осталось проверить</span><strong>6 из 24</strong></div><div class="progress"><span style="width:25%;background:#d9a34f"></span></div></div>
+                <div class="info-panel"><h4>Следующий шаг</h4><div class="notice"><span>✦</span><span>После проверки архива специалист сопоставляет результаты системы с ранее выявленными ошибками. Только затем можно обсуждать теневой режим.</span></div></div>
+              </div>
+            </section>
+
+            <!-- Archive -->
+            <section class="view" id="view-archive" data-title="Архивный тест">
+              <div class="view-head"><div><h3>Архивный тест</h3><p>Загрузите документы завершённых поставок, чтобы проверить их и найти возможные расхождения.</p></div><span class="status status-neutral">Этап 01 · Архив</span></div>
+              <div class="notice" style="margin-bottom:15px"><span>ⓘ</span><span><strong>Как проходит тест:</strong> компания предоставляет 20–30 прошлых комплектов, по которым специалистам уже известны найденные ошибки. Система должна независимо обнаружить эти расхождения.</span></div>
+              <div class="upload-box" id="uploadBox">
+                <span class="upload-icon">⇧</span>
+                <h4>Перетащите файлы сюда</h4>
+                <p>Или выберите файлы на устройстве. Поддерживаются PDF, сканы, изображения и офисные документы.</p>
+                <label class="btn btn-outline btn-small" for="fileInput">Выбрать документы</label>
+                <input class="file-input" id="fileInput" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx" />
+              </div>
+              <div class="file-list" id="fileList" aria-live="polite"></div>
+              <div class="upload-actions"><span class="upload-hint" id="fileCount">Файлы не выбраны</span><button class="btn btn-primary btn-small" id="showDemoResult">Запустить проверку <span class="arrow">→</span></button></div>
+              <div class="demo-result" id="demoResult">
+                <div class="result-alert"><span style="font-size:19px">⚠</span><div><strong>Обнаружено расхождение</strong><p>Botlogist сопоставил значения в документах и выявил несовпадение веса груза.</p></div></div>
+                <div class="demo-mismatch">
+                  <div class="mismatch-card"><span>ИНВОЙС · Вес груза</span><strong>1 240 кг</strong></div>
+                  <div class="mismatch-arrow">≠</div>
+                  <div class="mismatch-card"><span>СПЕЦИФИКАЦИЯ · Вес груза</span><strong style="color:var(--red)">1 420 кг</strong></div>
+                </div>
+                <div class="result-bottom"><span class="status status-warn">Требует проверки · разница 180 кг</span><button class="btn btn-outline btn-small" data-go-view="compare">Перейти к сравнению</button></div>
+              </div>
+            </section>
+
+            <!-- Comparison -->
+            <section class="view" id="view-compare" data-title="Сравнение">
+              <div class="view-head"><div><h3>Сравнение результатов</h3><p>Сопоставление находок декларанта и Botlogist на исторических комплектах.</p></div></div>
+              <div class="comparison-cards">
+                <div class="comparison-card"><strong>46</strong><span>проверено комплектов</span></div>
+                <div class="comparison-card"><strong>7</strong><span>ошибок нашёл декларант</span></div>
+                <div class="comparison-card"><strong>11</strong><span>расхождений нашла система</span></div>
+                <div class="comparison-card"><strong>2</strong><span>ложных срабатывания</span></div>
+              </div>
+              <div class="panel"><div class="panel-head"><h4>Пример сравнения по комплектам</h4><span>Сводка по комплектам</span></div><div class="table-wrap"><table><thead><tr><th>Комплект</th><th>Маршрут</th><th>Декларант</th><th>Botlogist</th><th>Статус</th></tr></thead><tbody>
+                <tr><td>0142</td><td>Китай → СПб</td><td>1 ошибка</td><td>3 находки</td><td><span class="status status-warn">Проверить</span></td></tr>
+                <tr><td>0143</td><td>Китай → Москва</td><td>0 ошибок</td><td>0 находок</td><td><span class="status status-good">Совпадение</span></td></tr>
+                <tr><td>0144</td><td>Турция → СПб</td><td>1 ошибка</td><td>2 находки</td><td><span class="status status-warn">Проверить</span></td></tr>
+                <tr><td>0145</td><td>Китай → СПб</td><td>0 ошибок</td><td>1 находка</td><td><span class="status status-warn">Проверить</span></td></tr>
+                <tr><td>0146</td><td>Китай → Казань</td><td>0 ошибок</td><td>0 находок</td><td><span class="status status-good">Совпадение</span></td></tr>
+              </tbody></table></div></div>
+              <div class="panel comparison-note"><div class="panel-head"><h4>Что важно оценить</h4><span>Не только количество находок</span></div><div class="chart-bars"><div class="bar-line"><span>Совпадения</span><div class="bar-track"><span style="width:76%"></span></div><strong>—</strong></div><div class="bar-line"><span>Пропуски</span><div class="bar-track"><span style="width:28%"></span></div><strong>—</strong></div><div class="bar-line"><span>Ложные находки</span><div class="bar-track"><span style="width:18%"></span></div><strong>—</strong></div></div></div>
+              
+            </section>
+
+            <!-- Reports -->
+            <section class="view" id="view-reports" data-title="Отчёты">
+              <div class="view-head"><div><h3>Отчёты по пилоту</h3><p>Сводка для обсуждения результатов с компанией-партнёром.</p></div><button class="btn btn-outline btn-small" id="downloadReport">Скачать отчёт ↓</button></div>
+              <div class="report-card">
+                
+                <h4 style="margin-top:13px;font-size:16px">Итоги архивной проверки</h4>
+                <p>Сводные показатели архивной проверки и результаты анализа комплектов документов.</p>
+                <div class="report-summary"><div><strong>46</strong><span>комплектов проверено</span></div><div><strong>11</strong><span>находок системы</span></div><div><strong>2</strong><span>ложных срабатывания</span></div></div>
+                <div class="notice"><span>✓</span><span><strong>Вывод требует подтверждения специалистом.</strong> До перехода к следующему этапу необходимо разобрать каждое расхождение, оценить пропуски и согласовать результаты с компанией.</span></div>
+              </div>
+              <div class="report-card" style="margin-top:12px"><h4>Что может войти в итоговый кейс</h4><p>Количество проверенных комплектов · найденные ошибки · пропущенные ошибки · ложные срабатывания · время проверки · комментарий декларанта · разрешение клиента на публикацию.</p></div>
+            </section>
+
+            <!-- Journal -->
+            <section class="view" id="view-journal" data-title="Журнал">
+              <div class="view-head"><div><h3>Журнал действий</h3><p>История действий и подтверждений по проверке документов.</p></div><span class="status status-neutral">Аудит</span></div>
+              <div class="panel"><div class="panel-head"><h4>Последние события</h4><span>Последние события</span></div><div class="table-wrap"><table><thead><tr><th>Дата и время</th><th>Событие</th><th>Пользователь</th><th>Результат</th></tr></thead><tbody>
+                <tr><td>18.12.2026 · 10:42</td><td><span class="journal-dot"></span>Добавлен комплект АРХ-0142</td><td>Менеджер пилота</td><td>Сохранён</td></tr>
+                <tr><td>18.12.2026 · 10:46</td><td><span class="journal-dot warn"></span>Найдены расхождения</td><td>Botlogist</td><td>Требует проверки</td></tr>
+                <tr><td>18.12.2026 · 11:03</td><td><span class="journal-dot"></span>Результат просмотрен</td><td>Декларант</td><td>Ожидает решения</td></tr>
+                <tr><td>18.12.2026 · 11:15</td><td><span class="journal-dot neutral"></span>Переход к теневому режиму</td><td>Руководитель</td><td>Не согласован</td></tr>
+              </tbody></table></div></div>
+              <div class="notice" style="margin-top:13px"><span>ⓘ</span><span>Журнал нужен, чтобы было понятно, кто просмотрел находку, кто подтвердил или отклонил её и на каком основании изменился статус.</span></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section safety" id="safety">
+      <div class="container safety-grid">
+        <div>
+          <span class="eyebrow">Принцип работы</span>
+          <h2>Botlogist проверяет. Человек решает.</h2>
+          <p>Система помогает обнаружить возможные ошибки, но не подменяет профессиональную оценку декларанта и не принимает решение об отправке груза.</p>
+        </div>
+        <div class="safety-points">
+          <div class="safety-point"><span class="check">✓</span><strong>Архив — первый этап</strong><span>Проверка начинается с документов уже завершённых поставок.</span></div>
+          <div class="safety-point"><span class="check">✓</span><strong>Параллельная проверка</strong><span>В теневом режиме специалист работает как обычно.</span></div>
+          <div class="safety-point"><span class="check">✓</span><strong>Ручное подтверждение</strong><span>Находки системы проверяет и оценивает человек.</span></div>
+          <div class="safety-point"><span class="check">✓</span><strong>Фиксация действий</strong><span>Решения и статусы отражаются в журнале аудита.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Частые вопросы</span>
+          <h2>Перед началом тестирования.</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Зачем нужны документы завершённых поставок?</span><span>＋</span></button><div class="faq-answer">По ним уже известны результаты ручной проверки. Поэтому можно сопоставить находки Botlogist с ошибками, которые ранее обнаружили специалисты, и оценить качество работы системы без риска для текущего груза.</div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Сколько документов нужно для первого теста?</span><span>＋</span></button><div class="faq-answer">В проекте предусмотрен стартовый архивный тест на 20–30 комплектах документов. Точный состав и правила передачи согласуются с компанией.</div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Что происходит, если Botlogist пропустил ошибку?</span><span>＋</span></button><div class="faq-answer">Такой случай фиксируется и разбирается вместе со специалистом. Важно оценивать не только найденные ошибки, но и пропуски, а также ложные срабатывания. При неудовлетворительном результате переход к следующему этапу не выполняется.</div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Может ли система самостоятельно отправить или остановить груз?</span><span>＋</span></button><div class="faq-answer">Нет. Botlogist подсвечивает возможные расхождения. Решение о дальнейших действиях и отправке документов остаётся за уполномоченным специалистом.</div></div>
+          <div class="faq-item"><button class="faq-question" aria-expanded="false"><span>Какие документы поддерживает Botlogist?</span><span>＋</span></button><div class="faq-answer">Платформа предназначена для работы с основными документами ВЭД: инвойсами, упаковочными листами и другими сопроводительными документами. По концепции проекта предусмотрена поддержка более 20 типов документов.</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#home"><span class="brand-mark">//</span><span>BOTLOGIST</span></a>
+      <small>Веб-сервис проверки документов ВЭД</small>
+      
+    </div>
+  </footer>
+
+  <script>
+    // Mobile navigation
+    const menuToggle = document.getElementById('menuToggle');
+    const mainNav = document.getElementById('mainNav');
+    menuToggle.addEventListener('click', () => {
+      const open = mainNav.classList.toggle('mobile-open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      menuToggle.textContent = open ? '×' : '☰';
+    });
+    mainNav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      mainNav.classList.remove('mobile-open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.textContent = '☰';
+    }));
+
+    // Workspace navigation
+    const navButtons = document.querySelectorAll('.app-nav button[data-view]');
+    const views = document.querySelectorAll('.view');
+    const currentCrumb = document.getElementById('currentCrumb');
+    function openView(name) {
+      const target = document.getElementById('view-' + name);
+      if (!target) return;
+      views.forEach(view => view.classList.toggle('active', view === target));
+      navButtons.forEach(button => button.classList.toggle('active', button.dataset.view === name));
+      currentCrumb.textContent = target.dataset.title || 'Обзор';
+    }
+    navButtons.forEach(button => button.addEventListener('click', () => openView(button.dataset.view)));
+    document.querySelectorAll('[data-go-view]').forEach(button => button.addEventListener('click', () => openView(button.dataset.goView)));
+    document.querySelectorAll('[data-open-view]').forEach(link => link.addEventListener('click', () => openView(link.dataset.openView)));
+
+    // Local file picker: files are listed in the page only and are never uploaded.
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const fileCount = document.getElementById('fileCount');
+    const uploadBox = document.getElementById('uploadBox');
+    let selectedFiles = [];
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' Б';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' КБ';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
+    }
+    function renderFiles() {
+      fileList.innerHTML = '';
+      selectedFiles.forEach((file, index) => {
+        const row = document.createElement('div');
+        row.className = 'file-item';
+        const meta = document.createElement('div');
+        meta.className = 'file-meta';
+        const icon = document.createElement('span');
+        icon.className = 'file-ico';
+        icon.textContent = (file.name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase();
+        const textWrap = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = file.name;
+        const detail = document.createElement('small');
+        detail.textContent = formatSize(file.size) + ' · выбран локально';
+        textWrap.append(name, detail);
+        meta.append(icon, textWrap);
+        const remove = document.createElement('button');
+        remove.className = 'remove-file';
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Удалить ' + file.name);
+        remove.textContent = '×';
+        remove.addEventListener('click', () => {
+          selectedFiles.splice(index, 1);
+          renderFiles();
+        });
+        row.append(meta, remove);
+        fileList.append(row);
+      });
+      fileCount.textContent = selectedFiles.length ? `Выбрано файлов: ${selectedFiles.length}` : 'Файлы не выбраны';
+    }
+    function addFiles(files) {
+      const allowed = /\.(pdf|png|jpe?g|webp|docx?|xlsx?)$/i;
+      const incoming = Array.from(files).filter(file => allowed.test(file.name));
+      const existing = new Set(selectedFiles.map(file => file.name + file.size));
+      incoming.forEach(file => {
+        const key = file.name + file.size;
+        if (!existing.has(key)) selectedFiles.push(file);
+      });
+      renderFiles();
+      if (Array.from(files).length !== incoming.length) {
+        fileCount.textContent = 'Некоторые файлы пропущены: выберите PDF, изображения, DOCX или XLSX.';
+      }
+    }
+    fileInput.addEventListener('change', event => addFiles(event.target.files));
+    ['dragenter', 'dragover'].forEach(eventName => uploadBox.addEventListener(eventName, event => {
+      event.preventDefault(); uploadBox.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach(eventName => uploadBox.addEventListener(eventName, event => {
+      event.preventDefault(); uploadBox.classList.remove('dragover');
+    }));
+    uploadBox.addEventListener('drop', event => addFiles(event.dataTransfer.files));
+
+    // Show document-check results in the workspace.
+    document.getElementById('showDemoResult').addEventListener('click', () => {
+      if (!selectedFiles.length) {
+        fileCount.textContent = 'Сначала выберите документы для проверки.';
+        return;
+      }
+      document.getElementById('demoResult').classList.add('show');
+    });
+
+    // Download the report.
+    document.getElementById('downloadReport').addEventListener('click', () => {
+      const report = [
+        'BOTLOGIST — ОТЧЁТ ПРОВЕРКИ ДОКУМЕНТОВ',
+        '',
+        'Архивная выборка: 46 комплектов',
+        'Ошибки, найденные декларантом: 7',
+        'Находки системы: 11',
+        'Ложные срабатывания: 2',
+        '',
+        'Перед переходом к следующему этапу необходимо вручную разобрать совпадения, пропуски и ложные срабатывания.',
+        'Решение о переходе принимает компания; решение по отправке документов остаётся за декларантом.'
+      ].join('\n');
+      const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'botlogist-report.txt';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(button => button.addEventListener('click', () => {
+      const item = button.closest('.faq-item');
+      const isOpen = item.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(isOpen));
+    }));
+  </script>
+</body>
+</html>
